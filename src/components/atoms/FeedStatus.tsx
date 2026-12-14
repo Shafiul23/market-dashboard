@@ -1,4 +1,3 @@
-import { Badge } from "@shafiul23/atoms"
 import { useEffect, useRef } from "react"
 
 type FeedStatusProps = {
@@ -70,9 +69,11 @@ export function FeedStatus({
         <p>Connection: {connectionLabel}</p>
         <div className="space-y-2">
           <p id="data-freshness">
-            <Badge indicator tone={isWaiting ? "neutral" : isStale ? "warning" : "positive"}>
-              {isWaiting ? "Data: Waiting" : isStale ? "Data: Stale" : "Data: Live"}
-            </Badge>
+            {isWaiting
+              ? "Data: Waiting"
+              : isStale
+                ? "Data: Stale"
+                : "Data: Live"}
           </p>
           <svg
             xmlns="http://www.w3.org/2000/svg"
