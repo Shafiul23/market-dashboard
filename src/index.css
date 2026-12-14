@@ -1,4 +1,4 @@
-@import "./atoms-tokens.css";
+@import "@shafiul23/atoms/tokens.css";
 @import "tailwindcss";
 
 @theme {
