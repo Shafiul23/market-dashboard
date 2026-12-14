@@ -16,7 +16,8 @@
     "@shafiul23/atoms": "0.3.0",
     "big.js": "^7.0.1",
     "react": "^19.2.8",
-    "react-dom": "^19.2.8"
+    "react-dom": "^19.2.8",
+    "react-router": "^7.18.7"
   },
   "devDependencies": {
     "@coldtea/pr-lens-cli": "^0.14.0",
