@@ -7,7 +7,7 @@ type OrderBookToggleProps = {
 
 export function OrderBookToggle({ enabled, onClick }: OrderBookToggleProps) {
   return (
-    <Button onClick={onClick}>
+    <Button className="min-w-40" onClick={onClick}>
       {enabled ? "Stop order book" : "Start order book"}
     </Button>
   )

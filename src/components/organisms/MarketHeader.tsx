@@ -1,3 +1,4 @@
+import { HelpButton } from "../atoms/HelpButton"
 import type { RefObject } from "react"
 import { FullscreenToggle } from "../atoms/FullscreenToggle"
 import { FeedStatus } from "../atoms/FeedStatus"
@@ -26,7 +27,7 @@ export function MarketHeader({
 }: MarketHeaderProps) {
   return (
     <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-      <div>
+      <div className="max-w-prose sm:flex-1">
         <p className="text-sm font-medium text-accent-text">
           Coinbase · Market dashboard
         </p>
@@ -39,9 +40,16 @@ export function MarketHeader({
         {(onToggle || fullscreenTargetRef) && (
           <div className="mt-4 flex flex-wrap gap-3">
             {onToggle && <OrderBookToggle enabled={enabled} onClick={onToggle} />}
-            {fullscreenTargetRef && (
-              <FullscreenToggle targetRef={fullscreenTargetRef} />
-            )}
+            <div className="flex items-center gap-1">
+              {fullscreenTargetRef && <FullscreenToggle targetRef={fullscreenTargetRef} />}
+              {onToggle && (
+                <HelpButton label="How the order book works" icon="question">
+                  Start connects to Coinbase and loads current bitcoin buy and sell
+                  orders in pounds. The dashboard shows changes every 500 ms.
+                  Stop disconnects and marks the last prices as stale.
+                </HelpButton>
+              )}
+            </div>
           </div>
         )}
       </div>

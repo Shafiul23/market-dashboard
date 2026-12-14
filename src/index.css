@@ -48,3 +48,21 @@
     color-scheme: light;
   }
 }
+
+/* Centre the native popover in browsers without anchor positioning. */
+.help-panel {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: 20rem;
+  height: fit-content;
+}
+
+@supports (position-area: bottom) {
+  .help-panel {
+    inset: auto;
+    position-area: bottom;
+    position-try-fallbacks: flip-block;
+    margin: 0.5rem;
+  }
+}

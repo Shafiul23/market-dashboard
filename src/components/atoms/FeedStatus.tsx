@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react"
+import { HelpButton } from "./HelpButton"
 
 type FeedStatusProps = {
   isStale: boolean
@@ -57,9 +58,14 @@ export function FeedStatus({
       aria-label="Diagnostics"
       className="min-w-0 rounded-lg border border-divider bg-surface text-sm text-secondary shadow-sm sm:w-64"
     >
-      <p className="rounded-t-lg border-b border-divider bg-surface-raised px-4 py-2 text-xs font-medium uppercase tracking-wider text-muted">
-        Diagnostics
-      </p>
+      <div className="flex items-center justify-between rounded-t-lg border-b border-divider bg-surface-raised pr-2 pl-4">
+        <p className="text-xs font-medium uppercase tracking-wider text-muted">Diagnostics</p>
+        <HelpButton label="About diagnostics" icon="info" openOnHover>
+          <p><strong>Connection</strong> shows whether the dashboard is connected to Coinbase.</p>
+          <p className="mt-2"><strong>Data</strong> is waiting for the first orders, live when up to date, or stale when prices may be out of date.</p>
+          <p className="mt-2">Each pulse is a heartbeat from Coinbase. It confirms the feed is responding even when prices stay the same.</p>
+        </HelpButton>
+      </div>
       <div
         role="status"
         aria-live="polite"
