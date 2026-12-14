@@ -27,7 +27,8 @@ export function OrderBook({
             ? `Up to 10 buckets per side · £${view.groupingInterval} grouping`
             : "10 levels per side"}
         </p>
-        <div className="md:ml-auto">
+        {/* The popup matches the trigger width, even when the selection is just "Off". */}
+        <div className="w-72 max-w-full shrink-0 md:ml-auto">
           <GroupingControl
             interval={view.groupingInterval}
             onChange={onGroupingChange}

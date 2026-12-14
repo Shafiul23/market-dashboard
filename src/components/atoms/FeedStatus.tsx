@@ -69,7 +69,11 @@ export function FeedStatus({
         <p>Connection: {connectionLabel}</p>
         <div className="space-y-2">
           <p id="data-freshness">
-            {isWaiting ? "Data: Waiting" : isStale ? "Data: Stale" : "Data: Live"}
+            {isWaiting
+              ? "Data: Waiting"
+              : isStale
+                ? "Data: Stale"
+                : "Data: Live"}
           </p>
           <svg
             xmlns="http://www.w3.org/2000/svg"
