@@ -1,14 +1,17 @@
+import { Skeleton } from "@shafiul23/atoms"
 import type { BookView } from "../../book/bookView"
 import { PLACEHOLDER } from "../../lib/format"
 
 type MarketOverviewProps = {
   view: Pick<BookView, "bestBidLabel" | "bestAskLabel" | "spreadLabel">
   isWaiting: boolean
+  loading: boolean
 }
 
-export function MarketOverview({ view, isWaiting }: MarketOverviewProps) {
+export function MarketOverview({ view, isWaiting, loading }: MarketOverviewProps) {
   return (
     <section
+      aria-busy={loading}
       aria-labelledby="overview-heading"
       aria-describedby="data-freshness"
     >
@@ -29,7 +32,8 @@ export function MarketOverview({ view, isWaiting }: MarketOverviewProps) {
             <dd className="min-w-0 text-right text-xl font-medium tabular-nums wrap-anywhere md:mt-3 md:text-3xl">
               {value === PLACEHOLDER ? (
                 <>
-                  <span aria-hidden="true">{PLACEHOLDER}</span>
+                  <span aria-hidden="true" className={loading ? "sr-only" : undefined}>{PLACEHOLDER}</span>
+                  {loading && <Skeleton height="1em" />}
                   <span className="sr-only">
                     {isWaiting ? "Waiting for data" : "Unavailable"}
                   </span>

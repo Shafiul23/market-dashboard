@@ -56,7 +56,7 @@ export function Dashboard({
             fullscreenTargetRef={dashboardRef}
           />
 
-          <MarketOverview view={view} isWaiting={isWaiting} />
+          <MarketOverview view={view} isWaiting={isWaiting} loading={enabled && isWaiting && !error} />
 
           <OrderBook
             view={view}

@@ -1,5 +1,4 @@
-import { useId } from "react"
-import { Dropdown } from "./dropdown"
+import { Select } from "@shafiul23/atoms"
 
 const GROUPING_OPTIONS = [
   { value: "", label: "Off" },
@@ -12,16 +11,13 @@ type GroupingControlProps = {
 }
 
 export function GroupingControl({ interval, onChange }: GroupingControlProps) {
-  const id = useId()
   return (
-    <div className="flex items-center gap-3 text-sm">
-      <label htmlFor={id}>Grouping</label>
-      <Dropdown
-        id={id}
-        value={interval ?? ""}
-        options={GROUPING_OPTIONS}
-        onChange={(value) => onChange(value || null)}
-      />
-    </div>
+    <Select
+      label="Grouping"
+      labelPlacement="inline"
+      value={interval ?? ""}
+      options={GROUPING_OPTIONS}
+      onValueChange={(value) => onChange(value || null)}
+    />
   )
 }

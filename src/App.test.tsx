@@ -233,6 +233,8 @@ describe("dashboard acceptance flows", () => {
     const { sockets } = setup()
     expect(sockets).toHaveLength(0)
     expectStatus("Stopped")
+    const overview = screen.getByRole("region", { name: "Market overview" })
+    expect(overview.getAttribute("aria-busy")).toBe("false")
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
       "BTC-GBP",
     )
@@ -256,6 +258,7 @@ describe("dashboard acceptance flows", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Start order book" }))
     expectStatus("Connecting")
+    expect(overview.getAttribute("aria-busy")).toBe("true")
     expect(sockets).toHaveLength(1)
     act(() => sockets[0].open())
     expectStatus("Synchronising")
@@ -268,6 +271,7 @@ describe("dashboard acceptance flows", () => {
 
     act(() => sockets[0].message(heartbeatMessage))
     expectStatus("Live")
+    expect(overview.getAttribute("aria-busy")).toBe("false")
     expect(screen.getByText(/^Data: Live/)).toBeTruthy()
     expectOverview("100.00", "100.10", "0.10")
     expect(rows("Bids")).toEqual(
@@ -413,7 +417,7 @@ describe("dashboard acceptance flows", () => {
       for (const name of ["Market overview", "Order book"]) {
         expect(
           screen.getByRole("region", { name }).getAttribute("aria-describedby"),
-        ).toBe(stale.id)
+        ).toBe(stale.closest("[id]")?.id)
       }
       expectOverview("100.00", "100.10", "0.10")
       expect(rows("Bids")).toEqual(previousBids)
