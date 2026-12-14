@@ -1,0 +1,39 @@
+name: Atoms theme regression
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  themes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      - name: Verify light and dark colours in Chrome
+        run: |
+          cd dist
+          echo '<!doctype html>' > theme-check.html
+          for file in assets/*.css; do
+            echo "<link rel=stylesheet href='$file'>" >> theme-check.html
+          done
+          cat >> theme-check.html <<'HTML'
+          <body><script>
+          const root = document.documentElement;
+          for (const [theme, bg, text] of [['dark','#111111','#f5f5ef'],['light','#f7f5ed','#22221d']]) {
+            root.dataset.theme = theme;
+            const style = getComputedStyle(root);
+            const read = key => style.getPropertyValue(key).trim().toLowerCase().replace(/^#(.)(.)(.)$/, '#$1$1$2$2$3$3');
+            if (read('--color-background') !== bg || read('--color-primary') !== text) throw Error(theme);
+          }
+          document.body.dataset.result = 'passed';
+          </script>
+          HTML
+          google-chrome --headless --dump-dom "file://$PWD/theme-check.html" > result.html
+          grep -F '<body data-result="passed">' result.html

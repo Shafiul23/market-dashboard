@@ -1,0 +1,59 @@
+/* @shafiul/atoms 0.2.0 | Shafiul23/design-system | MIT, see atoms-LICENSE.txt */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  /* Page, panels, menus, and hover states */
+  --sm-background: #111111;
+  --sm-surface: #1a1a18;
+  --sm-surface-table: #1a1a1a;
+  --sm-surface-raised: #242420;
+  --sm-surface-hover: #2d2d27;
+
+  /* Dividers versus visible control boundaries */
+  --sm-divider: #36362f;
+  --sm-control: #77776b;
+
+  /* Text hierarchy: text-primary, text-secondary, text-muted */
+  --sm-primary: #f5f5ef;
+  --sm-secondary: #c2c2b5;
+  --sm-muted: #969689;
+
+  /* Brand */
+  --sm-accent: #f7ce46;
+  --sm-accent-text: #f7ce46;
+  --sm-accent-hover: #ffdd67;
+  --sm-accent-pressed: #e5b932;
+  --sm-accent-subtle: #302a18;
+  --sm-on-accent: #111111;
+  --sm-focus-ring: #f7ce46;
+
+  /* Market data and status */
+  --sm-heartbeat: #34d399;
+  --sm-positive: #34d399;
+  --sm-positive-subtle: #1b3d2e;
+  --sm-negative: #fb7185;
+  --sm-negative-subtle: #48262c;
+  --sm-warning: #f7ce46;
+}
+[data-theme="light"] {
+  color-scheme: light;
+  --sm-background: #f7f5ed;
+  --sm-surface: #fffef9;
+  --sm-surface-table: #fffef9;
+  --sm-surface-raised: #eeeadc;
+  --sm-surface-hover: #e4decb;
+  --sm-divider: #d6d0bd;
+  --sm-control: #857c65;
+  --sm-primary: #22221d;
+  --sm-secondary: #514e41;
+  --sm-muted: #6c6757;
+  --sm-accent-text: #806000;
+  --sm-accent-subtle: #fff0bd;
+  --sm-focus-ring: #806000;
+  --sm-heartbeat: #16c76a;
+  --sm-positive: #08734f;
+  --sm-positive-subtle: #aed7ba;
+  --sm-negative: #b42342;
+  --sm-negative-subtle: #eba6b3;
+  --sm-warning: #806000;
+}
