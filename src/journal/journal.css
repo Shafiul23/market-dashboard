@@ -1,0 +1,33 @@
+.journal {
+  overflow-wrap: anywhere;
+  & :focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 4px; }
+  & [id] { scroll-margin-top: 2rem; }
+  & :is(nav, aside, .prose) a { color: var(--color-accent-text); text-underline-offset: .2em; }
+  & a:hover { text-decoration: underline; }
+  & ol a:hover { text-decoration: none; }
+}
+
+.prose {
+  font-size: clamp(1rem, 1.5vw, 1.125rem);
+  line-height: 1.8;
+  & h2 {
+    margin: 2.5rem 0 1rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--color-divider);
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+  & h2 a::after { content: " #"; opacity: .6; }
+  & :is(p, ul, ol, blockquote, pre) { margin-block: 1em; }
+  & ul { list-style: disc; }
+  & ol { list-style: decimal; }
+  & :is(ul, ol) { padding-inline-start: 1.25em; }
+  & li { margin-block: .5em; }
+  & li :is(ul, ol) { margin-block: .5em; }
+  & li::marker { color: var(--color-accent-text); }
+  & blockquote { border-left: 3px solid var(--color-control); padding-left: 1em; color: var(--color-secondary); }
+  & :not(h2) > a { text-decoration: underline; }
+  & code { font-size: .9em; }
+  & :not(pre) > code, & pre { background: var(--color-surface-raised); border-radius: .35rem; padding: .15em .3em; }
+  & pre { overflow-x: auto; white-space: pre; padding: 1em; line-height: 1.55; }
+}

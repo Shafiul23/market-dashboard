@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { lazy, Suspense, useState } from "react"
 import { BrowserRouter, Route, Routes } from "react-router"
 import { About } from "./components/About"
 import { PageMetadata } from "./components/PageMetadata"
@@ -6,12 +6,18 @@ import { NavBar } from "./components/organisms/NavBar"
 import { Dashboard } from "./components/Dashboard"
 import { useOrderBook } from "./hooks/useOrderBook"
 
+const Journal = lazy(() => import("./journal/Journal"))
+
 export default function App() {
   return (
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<DashboardPage />} />
-        <Route path="/journal" element={<PageNotice title="Engineering journal" />} />
+        <Route path="/journal/:slug?" element={
+          <Suspense fallback={<p role="status">Loading journal…</p>}>
+            <Journal />
+          </Suspense>
+        } />
         <Route path="/performance-lab" element={<PageNotice title="Performance Lab" />} />
         <Route path="/about" element={<About />} />
         <Route path="*" element={<PageNotice />} />
