@@ -7,8 +7,21 @@ big one - quite confusing for users to see a heartbeat monitor and have no
 explanation for what it does)</p>
 <p>A lot of the explanations are in the journal.md but it has become so large now
 it is unrealistic to expect any user to comb through it in the github repo.
-Phase 1 of this upgrade is just making sure users know what they're looking at.
-On top of the tooltips, I added an about page which sits in the new navbar.
-Next, I will import the journal directly into the dashboard with meaningul
+Phase 1 of this upgrade is just making sure users know what they're looking at.</p>
+<p>The tooltip exists under the 'HelpButton' component which has two ready to go
+svgs that are rendered based on which prop is passed in. It then utilises the
+native HTML popover api to render a panel that describes what a component is
+doing. With useRef, the values are presered across re-renders without triggering
+new ones. useRef also handles the timing and closes the panel after 200 ms of a
+hover, unless the openOnHover prop is true where the panel stays open -
+especially helpful on mobile where hovering isn't an option.</p>
+<p>Additionally, I implemented client side routing into the application using React
+Router to add a few more tabs a user can explore in this project. One of them is
+the about page just to get a bit more context on the application.</p>
+<p>In this process, the useOrderBook hook was moved into the Dashboard. This means
+navigating away from the main dashboard closes the websocket connection. This
+means the data streaming in from Coinbase will stop when a user isn't on a page
+where they can view the data.</p>
+<p>Next, I will import the journal directly into the dashboard with meaningful
 titles per significant step, and a search feature to allow users to look through
 it.</p>

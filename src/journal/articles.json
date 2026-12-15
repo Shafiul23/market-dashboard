@@ -372,7 +372,20 @@
         "UI"
       ],
       "reference": "Step 29",
-      "minutes": 1
+      "minutes": 2
+    },
+    {
+      "id": "30",
+      "slug": "journal-publishing",
+      "title": "Publishing the journal and lazy-loading articles",
+      "summary": "Why I moved Markdown conversion out of the build and used React.lazy and import.meta.glob to load the journal one article at a time.",
+      "topics": [
+        "Architecture",
+        "React",
+        "Performance"
+      ],
+      "reference": "Step 30",
+      "minutes": 2
     }
   ]
 }
