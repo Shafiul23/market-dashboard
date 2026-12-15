@@ -703,7 +703,7 @@ actual order book we have created.
   - if visibilityState is 'hidden' then we call stopAttempt(), which clears all
     the timers and closes the socket
 
-### 12c
+#### 12c
 
 These small steps weren't part of the original plan but were just some small
 quality of life updates I've been making while using / reviewing the application
@@ -714,7 +714,7 @@ quality of life updates I've been making while using / reviewing the application
   generic. I pulled out the error messages that the fail method was being fed,
   and the app now renders these messages.
 
-### step 13
+#### step 13
 
 This step was added to test the aspects of the application that unit testing
 alone would not cover
@@ -743,7 +743,7 @@ made - how often their screen updates? TODO: Add realtime heartbeat ui that
 increases in size with every heartbeat messages that comes through from the
 websocket?
 
-### step 14a
+#### 14a
 
 Had a cool idea to render an actual heartbeat on the page that represents the
 heartbeat messages coming from the exchange.
@@ -768,7 +768,7 @@ heartbeat messages coming from the exchange.
   Might make some updates to how it looks. Its a little plain right now and
   awkwardly aligned.
 
-### 14 b
+#### 14b
 
 - the updating key logic was cool but not very readable. I have replaced this
   logic with the web api "animate" which handles the transformation and the
@@ -782,14 +782,14 @@ heartbeat messages coming from the exchange.
   diagnostics panel - looks neater and users have more context on why there is a
   beating heart on their dashboard.
 
-### 14 c
+#### 14c
 
 - Wasn't happy with how the diagnostics panel was sitting higher than the
   header. This was because the orderbook toggle was sitting on its own in the
   dashboard file, so I moved it into the market header component to reduce the
   wasted space.
 
-### 14 d
+#### 14d
 
 This is a common pitfall I am prone to suffering from - where I have certain
 ideas for features and go down a rabithole of polishing them instead of
@@ -936,7 +936,7 @@ believe these is enough difference between the two to have its own functions
 I am unsure on whether the map itself is slowing down the rendering, or simply
 painting in the bars but I will do some further experimenting to find out.
 
-### 16a
+#### 16a
 
 - separated out the rendered row computation for bids and asks
   - There was a lot of ternaries being used in orderbookside, some logic for
@@ -1126,7 +1126,7 @@ grouping is turned on.
     before having to know if grouping is true or not (same for both scenarios
     anyway)
 
-### 19a
+#### 19a
 
 - moved best bid, best ask and spread to be calculated as soon as we have the
   top 10 levels
@@ -1134,7 +1134,7 @@ grouping is turned on.
     non-grouping, but does reduce the work needed to be done when grouping is
     true
 
-### 19b
+#### 19b
 
 - simplified groupLevels.ts. Removed group_increment and parse_interval. It was
   overly defensive and not needed. The function it served was making sure that
@@ -1145,7 +1145,9 @@ grouping is turned on.
 
 - Also updated some copy in the orderbook tables and updated the tests
 
-### step 20a
+### step 20
+
+#### 20a
 
 The purpose of this step was to restructure the architecure of the app. This
 makes the next step much easier to implement from a data flow perspective.
@@ -1210,7 +1212,7 @@ calculates the view.
     the dashboard itself can handle the view calculations and take grouping
     intervals into consideration too
 
-### 20b
+#### 20b
 
 Quick and small update more closely to the previous architectural updates and
 not related to the upcoming grouping control changes
@@ -1224,7 +1226,7 @@ not related to the upcoming grouping control changes
 - Ultimately, this keeps the last published book visible during start stop
   cycles and reconnects
 
-### 20c
+#### 20c
 
 Finally added the grouping feature to the UI. With all the setup in the commits
 leading up to this one, the displayed portion of the feature was relatively easy
@@ -1238,7 +1240,7 @@ to just slot in.
   generating the view. passes down the setter to orderbook, and orderbook passes
   it down to groupingcontrol
 
-### 20 d
+#### 20d
 
 - orderbook was conditionally rendering the grouping controls based on if the
   setter was defined
@@ -1398,7 +1400,7 @@ the data, weaknesses of the tests, and next steps.
     at larger volumes of liquidity. They want to be able to step back and see
     how much activity is happening further away from the best prices.
 
-### step 22
+### step 22
 
 - Updated theme to match the app I made last year. Also added a light mode which
   can be toggled from the new NavBar
