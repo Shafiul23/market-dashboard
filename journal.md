@@ -1848,7 +1848,7 @@ Lot of UI polish in the last few commits:
   - the list itself also has some animations with selected styling. Keying
     through the list or hovering from option to option has linear fading
 
-### step 29
+### step 29
 
 Early feedback for this project included a lot of confusion about what the
 dashboard is. This makes sense as it is quite a specific product for a niche
@@ -1860,7 +1860,64 @@ explanation for what it does)
 A lot of the explanations are in the journal.md but it has become so large now
 it is unrealistic to expect any user to comb through it in the github repo.
 Phase 1 of this upgrade is just making sure users know what they're looking at.
-On top of the tooltips, I added an about page which sits in the new navbar.
-Next, I will import the journal directly into the dashboard with meaningul
+
+The tooltip exists under the 'HelpButton' component which has two ready to go
+svgs that are rendered based on which prop is passed in. It then utilises the
+native HTML popover api to render a panel that describes what a component is
+doing. With useRef, the values are presered across re-renders without triggering
+new ones. useRef also handles the timing and closes the panel after 200 ms of a
+hover, unless the openOnHover prop is true where the panel stays open -
+especially helpful on mobile where hovering isn't an option.
+
+Additionally, I implemented client side routing into the application using React
+Router to add a few more tabs a user can explore in this project. One of them is
+the about page just to get a bit more context on the application.
+
+In this process, the useOrderBook hook was moved into the Dashboard. This means
+navigating away from the main dashboard closes the websocket connection. This
+means the data streaming in from Coinbase will stop when a user isn't on a page
+where they can view the data.
+
+Next, I will import the journal directly into the dashboard with meaningful
 titles per significant step, and a search feature to allow users to look through
 it.
+
+### step 30
+
+Originally, I asked 6.3 Astra to paste my journal markdown file into the
+'Journal' tab in my navbar. It ended up formatting the journal into very
+digestible articles, all presented nicely with tags explaining the topic, titles
+to introduce the article, and summaries of my journal entries as a subtitle.
+
+It set up a complicated script that parsed through my journal entries and
+generated html pages at build time. I was not a fan of the complexity this
+introduced to the project so stripped away a bunch of features in the articles
+themselves as well as the repo itself.
+
+Instead, I shuffled the architecture to have the html pages generated explicitly
+before publishing. They all live in src/journal/articles now. Previously, the
+scripts would parse the journal file and use it to generate the html pages
+automatically on every build. The tradeoff here is that if I go back and edit
+old journal entries, I would need to regenerate the html files that cover those
+sections in the articles. I am okay with this tradeoff as I do not plan on
+editing old journal entries. Any edits will be appended entries. For clarity, I
+am using AI to generate the article titles and summaries but the entries
+themselves are all still me.
+
+The result is over 30 pages of content. This is a lot of content to read through
+and a lot to load on first entry of a website. Because of this, I decided to
+implement lazy loading. React.lazy allows the loading of the journal component
+only when the actual journal is being visited. For this specific project, the
+main usecase is the orderbook so it would be excessive to load the entire
+journal for users who only want to use the dashboard. Additionally, even if a
+user does choose to click on journals, the 'import.meta.glob' logic is
+responsible for loading individual articles only when someone opens it. This
+way - the entire, lengthy journal isn't loaded in when a user only wants to read
+a single article. To support this feature, I've also added a Suspense fallback
+to render some loading text if the article is still being fetched.
+
+In conclusion, the journal.md file is still the source of truth, with a new
+articles.json file that keeps track of the article metadata and navigation.
+publish-journal.mjs is the remnants of the complicated script, whittled down
+only to convert Markdown into HTML and to validate content. This uses a
+dependency called 'markdown-it' to help with the formatting.
