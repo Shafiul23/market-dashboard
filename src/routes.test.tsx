@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen } from "@testing-library/react"
+import { act, fireEvent, render, screen, within } from "@testing-library/react"
 import { afterEach, expect, it } from "vitest"
 import App from "./App"
 
@@ -14,9 +14,10 @@ it.each([
   window.history.replaceState(null, "", path)
   render(<App />)
 
-  expect(screen.getByRole("heading", { name: title })).toBeTruthy()
+  expect(await screen.findByRole("heading", { name: title })).toBeTruthy()
   expect(screen.queryByRole("button", { name: "Start order book" })).toBeNull()
-  fireEvent.click(screen.getByRole("link", { name: "Dashboard" }))
+  const nav = within(screen.getByRole("navigation", { name: "Main navigation" }))
+  fireEvent.click(nav.getByRole("link", { name: "Dashboard" }))
 
   expect(await screen.findByRole("heading", { name: "BTC-GBP" })).toBeTruthy()
   expect(window.location.pathname).toBe("/")
@@ -37,4 +38,15 @@ it("updates page metadata and exposes the project links on About", async () => {
   expect(description()).toContain("TypeScript")
   expect(screen.getByRole("link", { name: /GitHub/ }).getAttribute("href")).toBe("https://github.com/shafiul23/market-dashboard")
   expect(screen.getByRole("link", { name: "shafiul.dev" }).getAttribute("href")).toBe("https://shafiul.dev/")
+})
+
+it("opens a journal section directly and navigates in source order", async () => {
+  window.history.replaceState(null, "", "/journal/feed-to-view#20b")
+  await act(async () => { render(<App />) })
+  const heading = await screen.findByRole("heading", { name: "20b" })
+  expect(document.activeElement).toBe(heading)
+  expect(document.title).toContain("Moving grouping into the dashboard")
+  await act(async () => { fireEvent.click(screen.getByRole("link", { name: /Next → Comparing/ })) })
+  expect(await screen.findByRole("heading", { name: "Comparing order book algorithms" })).toBe(document.activeElement)
+  expect(screen.getByRole("link", { name: /Previous/ }).getAttribute("href")).toBe("/journal/feed-to-view")
 })

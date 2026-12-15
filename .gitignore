@@ -34,3 +34,6 @@ PLAN.md
 /output/playwright/
 /scripts/run-performance.mjs
 /src/dev/runPacedExperiment.tsx
+
+# Generated journal manifest and article bodies
+/src/journal/generated/
