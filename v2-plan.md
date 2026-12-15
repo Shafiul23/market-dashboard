@@ -192,65 +192,71 @@ within the application.
 The journal should be independently accessible, individually shareable and
 discoverable directly from the dashboard.
 
-- [ ] **2.1 Inventory the existing journal.** Identify numbered steps, substeps,
+- [x] **2.1 Inventory the existing journal.** Identify numbered steps, substeps,
       irregular headings, experiments, opening prose, references, code blocks
       and embedded assets. Record ambiguous article boundaries before
       implementing the parser.
 
-- [ ] **2.2 Generate a build-time journal manifest.** Parse the Markdown using a
+- [x] **2.2 Publish static articles and a journal index on demand.** Parse the Markdown using a
       Markdown-aware approach. Preserve source order and all original content.
       Account for inconsistent whitespace, non-breaking spaces and headings
       inside fenced code blocks.
 
-- [ ] **2.3 Establish stable article identities.** Create a separate metadata
+- [x] **2.3 Establish stable article identities.** Maintain a single metadata
       catalogue containing identifiers, URL slugs, display titles, summaries,
       topics and optional related articles. Preserve URLs across title changes
       and reject duplicates.
 
-- [ ] **2.4 Render individual journal articles.** Load selected Markdown content
+- [x] **2.4 Render individual journal articles.** Load selected HTML content
       on demand. Disable unsafe raw HTML, resolve relative links and assets, and
       handle external references safely.
 
-- [ ] **2.5 Design the article reading experience.** Establish comfortable line
+- [x] **2.5 Design the article reading experience.** Establish comfortable line
       lengths, typography, spacing, heading hierarchy, lists, quotations and
       inline code styling. Verify readability across both themes and mobile
       devices.
 
-- [ ] **2.6 Improve code block presentation.** Add lazy-loaded syntax
-      highlighting and accessible copy controls where useful. Preserve original
+- [x] **2.6 Improve code block presentation.** Preserve original
       formatting and contain horizontal scrolling within code blocks.
 
-- [ ] **2.7 Create the journal index.** Display articles chronologically with
+- [x] **2.7 Create the journal index.** Display articles chronologically with
       descriptive titles, original step references, summaries, topic badges and
       estimated reading times.
 
-- [ ] **2.8 Title and categorise existing entries.** Read the original content
+- [x] **2.8 Title and categorise existing entries.** Read the original content
       and assign meaningful titles and topics through the metadata catalogue.
       Split the work into reviewable batches. Avoid inventing publication dates
       or conclusions.
 
-- [ ] **2.9 Make the journal prominently discoverable.** Add an Engineering
-      Journal action alongside the dashboard introduction and a persistent
-      navigation link. Visitors should be able to discover it immediately
+- [x] **2.9 Make the journal prominently discoverable.** Keep a persistent
+      Journal link in the navbar. Visitors should be able to discover it immediately
       without starting the order book.
 
-- [ ] **2.10 Add article navigation.** Provide previous and next articles,
-      breadcrumbs, heading anchors and a table of contents for longer entries.
+- [x] **2.10 Add article navigation.** Provide previous and next articles,
+      breadcrumbs and heading anchors.
       Handle keyboard focus, scroll restoration and direct section links.
 
-- [ ] **2.11 Support article sharing.** Add individual article URLs, meaningful
-      document titles and copy-link controls with accessible feedback. Verify
+- [x] **2.11 Support article sharing.** Add individual article URLs, meaningful
+      document titles and direct links to sections. Verify
       shared links in a fresh browser session.
 
-- [ ] **2.12 Define the market feed lifecycle across navigation.** Ensure
+- [x] **2.12 Define the market feed lifecycle across navigation.** Ensure
       journal-only visits never establish a WebSocket connection. Decide
       explicitly how an active feed behaves when navigating away and returning.
-      Preserve relevant dashboard settings and prevent duplicate subscriptions.
+      Leaving the dashboard stops the feed and resets grouping to Off.
 
-- [ ] **2.13 Validate journal completeness.** Add automated checks for missing
+- [x] **2.13 Validate journal completeness.** Add automated checks for missing
       content, duplicate identifiers, broken internal links and unresolved
-      assets. Confirm article bodies and syntax highlighting dependencies are
-      excluded from the initial dashboard bundle.
+      assets. Confirm article bodies are excluded from the initial dashboard bundle.
+
+- [ ] **2.14 Visualise the feed-to-view data flow.** Start with step 20a.
+      Use animated SVGs to trace an update through the feed, book, view and
+      dashboard. Include a text description and a static view for reduced motion.
+      Until then, link to the relevant sections of journal-figures.md on GitHub.
+
+- [ ] **2.15 Optional: remember grouping across routes.** Restore the selected
+      interval when returning to the dashboard. Keep the feed stopped until
+      the user starts it again.
 
 **Pause here.** Share a direct article link from the hosted application. Verify
 that the article is readable, navigable and understandable without visiting

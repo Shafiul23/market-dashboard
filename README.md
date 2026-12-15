@@ -21,6 +21,9 @@ Use Node.js 24 and npm. Run commands from the project directory:
 | `npm run build`                | Check TypeScript and build production files in `dist/`.         |
 | `npm run preview`              | Serve the last production build locally; rebuild after changes. |
 
+The journal uses checked-in HTML and metadata. Follow the
+[publishing guide](publish-journal.md) to publish new entries.
+
 Run **`npm run perf`** with Google Chrome installed to benchmark the full
 Dashboard offline. It builds the app and runs baseline and stress workloads once
 each. Allow about 75 seconds, longer under overload. The terminal summary and
