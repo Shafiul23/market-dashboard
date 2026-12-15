@@ -1,0 +1,39 @@
+<h2 id="step-25" tabindex="-1"><a href="#step-25">step 25</a></h2>
+<p>I'm still seeing a 'long task' on the performance tab which means something in
+the thread is taking longer than 50 ms. This isn't too drastic considering my
+500 ms publication throttle, but I would still like to optimise this application
+where I can.</p>
+<p>One place that has an inefficiency is in selectSideLevels. I already explained
+this function in this journal (a while ago) but I'll briefly go over it again.</p>
+<p>The function keeps an empty array on standby, then iterates through all the
+values inside the Map that is passed to it from selectTopLevels -&gt; from
+createBookView. This basically just passes in a canonical price as a key, and an
+object of price and quantity as a value.</p>
+<p>The function loops through all the values in the map, then loops through each
+level inside each value. This level contains a price and quantity string.</p>
+<p>Next, it loops through the array I mentioned at the start, and if any current
+price from the book object has a better price than the one being looked at from
+the array, its index is used in the next block of if statements.</p>
+<p>The way 'better' is decided is by comparing the current price and the price
+inside the array. for bids, if the current price is higher than the stored
+price, its better. For asks, if its lower than the stored price, then its
+better.</p>
+<p>If the array isn't full yet then this new price is pushed right in. If it is
+full then the current price is spliced right into the index it was found to be
+better than. If this made the array longer than the visible levels cap, the last
+entry is popped out.</p>
+<p>The problem with this method is it loops through the selected index from first
+index to last, and if a price is worse than the last position, then it will
+still get compared to every price in the array.</p>
+<p>What I changed in this refactor is the current price is checked against the LAST
+entry in the selected array. If it is already worse than this price, then we
+break the for loop that compares the current price against all the entries in
+selected, instead of looping through all of them.</p>
+<p>This applies to a LOT of prices (most prices will not be better than the 10th
+best price)</p>
+<p>I ran the benchmarks for this refactor and it has shown quite a promising
+improvement. With the stressed load and 3 repeats, the median p95 update and
+longest update was 544 ms and 548 ms. As a reminder, my baseline before this had
+the same measurements at 648 ms and 680 ms respectively.</p>
+<p>todo: check parsing logic. Some of the same numbers are parsed multiple times
+and parse is being flagged up on the performance tab.</p>

@@ -1,0 +1,58 @@
+<h2 id="step-19" tabindex="-1"><a href="#step-19">step 19</a></h2>
+<p>The purpose of this step is to wire up some of the view derivation with the view
+logic. Main bulk of the changes in this commit was in bookView.ts, where the
+book object that is usually passed into selectSideLevels now checks to see if
+grouping is enabled. If so then we pass the book object into groupLevels where
+the magic happens.</p>
+<p>Few other small changes like changing the headers in the table itself when
+grouping is turned on.</p>
+<ul>
+<li>groupingInterval added as one of the view option for orderbook props</li>
+<li>if it is defined, then we pass book and the groupingInterval (will come from a
+drop down later on) into the groupLevels function from last commit (returns
+top 10 buckets)</li>
+<li>new 'headlinePrecision' which checks if grouping is on, then spreads the top
+bids and top asks into one array, then maps through each price and checks its
+precision. The function returns how many decimal places the most precise price
+shows but falls back to 2 as a minimum
+<ul>
+<li>todo: check data from coinbase and see what precision they give their data
+with. Does it vary? if so, this method may still be useful. If not, then it
+is likely the data is cleaned before it is sent out and would be worth
+considering if the extra complexity in this app is worth the tradeoff of
+being defensive. (Or could just pick number of decimal places statically)</li>
+<li>Also, best bids and asks are using the displayed array to derive the top
+prices. This seems like extra work. Will look into moving this derivation
+earlier in the process where best bid, ask and the spread are calculated
+before having to know if grouping is true or not (same for both scenarios
+anyway)</li>
+</ul>
+</li>
+</ul>
+<h2 id="19a" tabindex="-1"><a href="#19a">19a</a></h2>
+<ul>
+<li>moved best bid, best ask and spread to be calculated as soon as we have the
+top 10 levels
+<ul>
+<li>doesn't make any difference to the speed / work that was being done for
+non-grouping, but does reduce the work needed to be done when grouping is
+true</li>
+</ul>
+</li>
+</ul>
+<h2 id="19b" tabindex="-1"><a href="#19b">19b</a></h2>
+<ul>
+<li>
+<p>simplified groupLevels.ts. Removed group_increment and parse_interval. It was
+overly defensive and not needed. The function it served was making sure that
+later intervals passed in was cleanly divisible by the increment.</p>
+</li>
+<li>
+<p>Now, interval is passed directly into groupsidelevels and parsed there (with
+big.js) so that it can be used for other calculations. No more rigamarole
+through parseIntervals.</p>
+</li>
+<li>
+<p>Also updated some copy in the orderbook tables and updated the tests</p>
+</li>
+</ul>

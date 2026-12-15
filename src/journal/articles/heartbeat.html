@@ -1,0 +1,158 @@
+<h2 id="step-14" tabindex="-1"><a href="#step-14">step 14</a></h2>
+<p>This was initially planned to be a full testing plan, running the app for 15
+minutes and measuring observations, accessibility, etc. However, I now have some
+post-MVP goals in my plan so will implement those first before coming back to
+the full test.</p>
+<p>TODO: maybe add a slider that allows users to decide how often publishes are
+made - how often their screen updates? TODO: Add realtime heartbeat ui that
+increases in size with every heartbeat messages that comes through from the
+websocket?</p>
+<h2 id="14a" tabindex="-1"><a href="#14a">14a</a></h2>
+<p>Had a cool idea to render an actual heartbeat on the page that represents the
+heartbeat messages coming from the exchange.</p>
+<ul>
+<li>
+<p>copied 'filled heart' svg jsx from <a href="https://heroicons.com/solid" rel="noopener noreferrer" target="_blank">https://heroicons.com/solid</a></p>
+</li>
+<li>
+<p>Added 'heartbeatCount' property to the state object. This is a number that
+increments every time a message of type heartbeat comes through from coinbase</p>
+</li>
+<li>
+<p>css class was needed for custom animations - we take the element and transform
+it by increasing its size by 50% or x1.5 multiplier. Then scale it back down
+to normal size, 1x. When this custom css class is called through tailwind,
+then the animation will ease in and out, lasting 0.3 seconds.</p>
+<ul>
+<li>Also cater to 'preferreducedmotion', a setting on browsers that means the
+user does not want to see excessive motion on the screen (accessibility
+feature)</li>
+<li>The way it actually works in the component its being rendered in is we are
+checking if heartbeatCount &gt; 0. If true, then it calls the tailwind class
+and calls the animation. The clever part is that as each heartbeat comes in,
+this property in the controllers state object continues to increment, and
+updates the key in the svg. It does the check again, is it greater than 0?
+Then calls the tailwind class.</li>
+</ul>
+<p>Might make some updates to how it looks. Its a little plain right now and
+awkwardly aligned.</p>
+</li>
+</ul>
+<h2 id="14b" tabindex="-1"><a href="#14b">14b</a></h2>
+<ul>
+<li>the updating key logic was cool but not very readable. I have replaced this
+logic with the web api &quot;animate&quot; which handles the transformation and the
+timing.
+<ul>
+<li>now, instead of a key that updates -&gt; causing the entire svg dom to get
+replaced and invoke the tailwind class - we have a ref pointing to the svg
+and passed in heartbeatCount to the dependency array of a useEffect that
+calls the animation api. This way, we have the same svg dom but the
+animation is handled through the useEffect</li>
+</ul>
+</li>
+<li>Also decided to put the connection label and the heartbeat into a little
+diagnostics panel - looks neater and users have more context on why there is a
+beating heart on their dashboard.</li>
+</ul>
+<h2 id="14c" tabindex="-1"><a href="#14c">14c</a></h2>
+<ul>
+<li>Wasn't happy with how the diagnostics panel was sitting higher than the
+header. This was because the orderbook toggle was sitting on its own in the
+dashboard file, so I moved it into the market header component to reduce the
+wasted space.</li>
+</ul>
+<h2 id="14d" tabindex="-1"><a href="#14d">14d</a></h2>
+<p>This is a common pitfall I am prone to suffering from - where I have certain
+ideas for features and go down a rabithole of polishing them instead of
+progressing the wider project. I believe this itself is a skill to hone, its
+useful at the right dose but for longer term projects can derail overall
+progress.</p>
+<p>I updated the diagnostics panel one more time - instead of a heart emoji growing
+and shrinking, the heartbeats will show up in a pulse monitor style (humans
+already figured out the best UI for displaying a heartbeat - the function here
+will be very similar to what we see at hospitals)</p>
+<p>The reason I added this feature was because I opened the project on a weekend
+and very few orders were coming in. The connection was showing live but the data
+was not updating as fast as it would on the weekday. Everything was working fine
+but it felt too static and wasn't sure if there was an error causing the
+'connection: live' status to linger.</p>
+<p>From a backend perspective, this problem is already solved. The heartbeat
+message that comes from the websocket is already ingested to compute how long a
+connection should be displayed as live for - after 5 seconds of no heartbeat the
+controller calls the fail method. This extra UI just helps show that the
+connection is healthy, even if the page is static.</p>
+<p>TODO BUG: if I hit stop order book then switch tabs, then switch back onto the
+dashboard, the connection suspends for a brief moment then goes back to live
+streaming</p>
+<ul>
+<li>
+<p>My prediction: hitting stop order book calls the dispose function and begins
+the process of closing the websocket. Switching tabs trigger the 'hidden'
+event which again closes the socket (shouldn't be a problem here - close is
+idempotent) but then switching BACK onto the tab again is calling the
+'visible' event. I suspect this overrides the close function. will experiment</p>
+</li>
+<li>
+<p>To add this feature, I went down a slight rabbithole on web animations -
+specifically on the timing:</p>
+<ul>
+<li>there are a handful of methods like linear, different types of easing, cubic
+bezier and step.</li>
+<li>Everything but the step functions can be described using the cubic bezier
+function.
+<ul>
+<li>What this does is maps out the time of the animation and the progress of
+the animation (e.g., 500ms transform and a 200 px horizontal movement) and
+then describes the speed in which the animation takes place</li>
+<li>progress could be a bunch of things, linear movement, opacity, growth,
+etc. This is the y axis of the cubic bezier. The x axis is just time. A
+straight line from 0,0 to 1,1 describes a smooth animation, no speeding up
+or slowing down just make the progress of the animation at a constant
+rate. However, the cubic bezier allows the definition of two 'turning
+points' on the cubic polynomical that describes the animation speed, (x1,
+y1, x2, y2). Where these coordinates are placed can influence how sharply
+the curve bends. The function itself will not always go directly to these
+turning points - it will attmempt to create a smooth curve, but it will be
+influenced by these coordinates. That is why linear and ease-in / ease-out
+animations can be replicated using cubic bezier. E.g., (0, 0, 1, 1) - this
+first coordinate is the bottom left of our graph, which represents the
+start of the animation in time, and in progress. (1, 1) represents the end
+of the animation in time and progress. The x coordinates cannot be set
+outside the range 0-1 because it describes the animation timing. The y
+coordinates however, can be adjusted outside the range. E.g., extending a
+transformation beyond what the initial conditons set.
+<ul>
+<li>The name Bezier comes from a car designer from Renault who wanted to
+come up with a convention for designers to describe the specifics of a
+curve, one that is smooth and looks appealing.</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>In the end, I chose a simple linear animation timing for this feature to
+make the pulse animate nice and smoothly</li>
+</ul>
+</li>
+<li>
+<p>Next, I created a new svg which has two paths in it. the svg itself sets the
+viewbox - the canvas for the paths to draw in. also sets some boundaries with
+overflow-hidden, clipping anything that passes it.</p>
+<ul>
+<li>the first path is a nice, plain horizontal line. grey-ish in colour. the
+second path paints the shape of a peak on a heartbeat monitor</li>
+<li>For this second path, only 80% is defined as a visible dash along its whole
+width. Over the set animation time (currently 900ms) the front progressively
+draws the waveform and when it reaches 80% (set by strokeDashoffset: &quot;0.8)
+then it begins to erase itself from the left. Eventually the whole thing
+leaves to the right.</li>
+</ul>
+</li>
+<li>
+<p>The useEffect and triggering of the animation has been left untouched since
+the feature was implemented - still triggers on heartbeatCount incrementing.
+It plays the animation out over 900ms, and coinbase says that heartbeats get
+sent out about every 1s. If for some reason a heartbeat comes in mid
+animation, it will cancel the old one and start a fresh animation.</p>
+</li>
+</ul>

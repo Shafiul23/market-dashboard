@@ -1,0 +1,378 @@
+{
+  "intro": "<p>This file is my braindump for this project. Will include notes on my\nunderstanding of all the features, updates and tradeoffs. Agents have been\ninstructed to not touch this file, it is all my thoughts and reviews of the\nproject at each incremental step.</p>\n",
+  "articles": [
+    {
+      "id": "1",
+      "slug": "decimal-precision",
+      "title": "Why prices need decimal arithmetic",
+      "summary": "Where floating-point rounding enters a calculation and how big.js handles decimal strings.",
+      "topics": [
+        "Precision",
+        "JavaScript"
+      ],
+      "reference": "Step 1",
+      "minutes": 2
+    },
+    {
+      "id": "2",
+      "slug": "snapshot",
+      "title": "From a snapshot to the best ten prices",
+      "summary": "Follow bid and ask tuples into maps and trace how the visible levels are selected.",
+      "topics": [
+        "Order book",
+        "Algorithms"
+      ],
+      "related": [
+        "25"
+      ],
+      "reference": "Step 2",
+      "minutes": 4
+    },
+    {
+      "id": "3",
+      "slug": "level-updates",
+      "title": "Applying incremental price updates",
+      "summary": "How incoming changes replace quantities and remove levels from a snapshot.",
+      "topics": [
+        "Order book"
+      ],
+      "reference": "Step 3",
+      "minutes": 2
+    },
+    {
+      "id": "4",
+      "slug": "book-view",
+      "title": "Formatting an immutable book view",
+      "summary": "Decimal formatting, best prices, spread and the limits of Object.freeze.",
+      "topics": [
+        "Precision",
+        "Rendering"
+      ],
+      "reference": "Step 4",
+      "minutes": 4
+    },
+    {
+      "id": "5",
+      "slug": "message-validation",
+      "title": "Validating Coinbase messages",
+      "summary": "Checking the shape of incoming data before the book relies on it.",
+      "topics": [
+        "TypeScript",
+        "Validation"
+      ],
+      "related": [
+        "24"
+      ],
+      "reference": "Step 5",
+      "minutes": 2
+    },
+    {
+      "id": "6",
+      "slug": "dashboard-outline",
+      "title": "Sketching the BTC-GBP dashboard",
+      "summary": "The first responsive layout, semantic headings and a move to pounds.",
+      "topics": [
+        "UI",
+        "Tailwind"
+      ],
+      "reference": "Step 6",
+      "minutes": 1
+    },
+    {
+      "id": "7",
+      "slug": "dashboard-sections",
+      "title": "Making the order book readable",
+      "summary": "A tour of the header, market overview and tables, including what screen readers announce.",
+      "topics": [
+        "UI",
+        "Accessibility"
+      ],
+      "reference": "Step 7",
+      "minutes": 4
+    },
+    {
+      "id": "8",
+      "slug": "feed-controller",
+      "title": "Building the feed controller",
+      "summary": "Following socket events through the controller with fixtures and a fake socket.",
+      "topics": [
+        "WebSockets",
+        "Testing"
+      ],
+      "reference": "Step 8",
+      "minutes": 4
+    },
+    {
+      "id": "9",
+      "slug": "retries",
+      "title": "Retrying with backoff and jitter",
+      "summary": "How the WebSocket protocol and AWS guidance informed the timing of reconnects.",
+      "topics": [
+        "WebSockets",
+        "Resilience"
+      ],
+      "reference": "Step 9",
+      "minutes": 5
+    },
+    {
+      "id": "10",
+      "slug": "browser-lifecycle",
+      "title": "When the browser goes offline",
+      "summary": "How browser lifecycle events interact with the controller and its retry logic.",
+      "topics": [
+        "Browser APIs",
+        "Resilience"
+      ],
+      "reference": "Step 10",
+      "minutes": 7
+    },
+    {
+      "id": "11",
+      "slug": "publication-throttle",
+      "title": "Separating updates from publication",
+      "summary": "Batching changes for display while keeping the internal book current.",
+      "topics": [
+        "Performance",
+        "Rendering"
+      ],
+      "reference": "Step 11",
+      "minutes": 1
+    },
+    {
+      "id": "12",
+      "slug": "live-dashboard",
+      "title": "Connecting the dashboard to the feed",
+      "summary": "Wiring up the view, adding start and stop controls, handling hidden tabs and surfacing errors.",
+      "topics": [
+        "React",
+        "WebSockets"
+      ],
+      "reference": "Step 12",
+      "minutes": 3
+    },
+    {
+      "id": "13",
+      "slug": "integration-tests",
+      "title": "Testing the path to the screen",
+      "summary": "What integration tests with fake data cover beyond individual functions.",
+      "topics": [
+        "Testing",
+        "Accessibility"
+      ],
+      "reference": "Step 13",
+      "minutes": 1
+    },
+    {
+      "id": "14",
+      "slug": "heartbeat",
+      "title": "Showing a heartbeat in a quiet market",
+      "summary": "From a pulsing icon to a diagnostics display, with a detour into animation timing.",
+      "topics": [
+        "Animation",
+        "UI"
+      ],
+      "reference": "Step 14",
+      "minutes": 7
+    },
+    {
+      "id": "15",
+      "slug": "quantity-scale",
+      "title": "Finding a shared scale for quantities",
+      "summary": "Computing one maximum across both sides of the book for proportional bars.",
+      "topics": [
+        "Order book",
+        "Visualisation"
+      ],
+      "reference": "Step 15",
+      "minutes": 2
+    },
+    {
+      "id": "16",
+      "slug": "depth-bars",
+      "title": "Drawing depth bars behind prices",
+      "summary": "Sizing the bars and separating the rendering logic for bids and asks.",
+      "topics": [
+        "React",
+        "Visualisation"
+      ],
+      "reference": "Step 16",
+      "minutes": 3
+    },
+    {
+      "id": "17",
+      "slug": "fullscreen",
+      "title": "Taking the dashboard fullscreen",
+      "summary": "Choosing a fullscreen view and keeping React in sync when Escape closes it.",
+      "topics": [
+        "Browser APIs",
+        "React"
+      ],
+      "reference": "Step 17",
+      "minutes": 2
+    },
+    {
+      "id": "18",
+      "slug": "price-buckets",
+      "title": "Grouping prices into buckets",
+      "summary": "How the side of the book determines the boundary for each price and quantity.",
+      "topics": [
+        "Algorithms",
+        "Precision"
+      ],
+      "reference": "Step 18",
+      "minutes": 6
+    },
+    {
+      "id": "19",
+      "slug": "grouped-view",
+      "title": "Keeping exact prices alongside grouped rows",
+      "summary": "Deriving grouped levels, calculating the spread and simplifying interval checks.",
+      "topics": [
+        "Order book",
+        "Algorithms"
+      ],
+      "reference": "Step 19",
+      "minutes": 2
+    },
+    {
+      "id": "20",
+      "slug": "feed-to-view",
+      "title": "Moving grouping into the dashboard",
+      "summary": "Tracing a published snapshot through the hook to the view and its grouping control.",
+      "topics": [
+        "Architecture",
+        "React"
+      ],
+      "related": [
+        "18",
+        "worker"
+      ],
+      "reference": "Step 20",
+      "minutes": 4
+    },
+    {
+      "id": "21",
+      "slug": "algorithm-benchmarks",
+      "title": "Comparing order book algorithms",
+      "summary": "The benchmark setup, comparison runs and limits of the simulated workload.",
+      "topics": [
+        "Performance",
+        "Testing"
+      ],
+      "reference": "Step 21",
+      "minutes": 7
+    },
+    {
+      "id": "22",
+      "slug": "themes",
+      "title": "Adding a light theme",
+      "summary": "A navigation switch and a saved preference for returning visitors.",
+      "topics": [
+        "UI",
+        "Theming"
+      ],
+      "reference": "Step 22",
+      "minutes": 1
+    },
+    {
+      "id": "23",
+      "slug": "browser-benchmarks",
+      "title": "Measuring updates through to DOM commit",
+      "summary": "Building a repeatable browser benchmark and interpreting tail latency under throttling.",
+      "topics": [
+        "Performance",
+        "Testing"
+      ],
+      "reference": "Step 23",
+      "minutes": 5
+    },
+    {
+      "id": "24",
+      "slug": "price-validation",
+      "title": "Profiling decimal parsing in DevTools",
+      "summary": "Testing a cheaper price check and revisiting what the profiler’s self time means.",
+      "topics": [
+        "Performance",
+        "Precision"
+      ],
+      "reference": "Step 24",
+      "minutes": 4
+    },
+    {
+      "id": "worker",
+      "slug": "web-worker",
+      "title": "What would a Web Worker change?",
+      "summary": "Moving view computation off the main thread and weighing the measurements against the extra complexity.",
+      "topics": [
+        "Performance",
+        "Architecture"
+      ],
+      "related": [
+        "20",
+        "23"
+      ],
+      "reference": "Experiment",
+      "minutes": 3
+    },
+    {
+      "id": "25",
+      "slug": "top-ten",
+      "title": "Searching the top ten from the back",
+      "summary": "Changing the order of price comparisons and repeating the stressed benchmark.",
+      "topics": [
+        "Performance",
+        "Algorithms"
+      ],
+      "reference": "Step 25",
+      "minutes": 3
+    },
+    {
+      "id": "26",
+      "slug": "repeated-parsing",
+      "title": "Avoiding repeated decimal parsing",
+      "summary": "Reusing parsed prices and interpreting differences smaller than a millisecond.",
+      "topics": [
+        "Performance",
+        "Precision"
+      ],
+      "reference": "Step 26",
+      "minutes": 2
+    },
+    {
+      "id": "27",
+      "slug": "grouping-dropdown",
+      "title": "Building a keyboard-friendly grouping menu",
+      "summary": "Tracking the active option, handling Home and End and wrapping arrow-key navigation.",
+      "topics": [
+        "Accessibility",
+        "React"
+      ],
+      "reference": "Step 27",
+      "minutes": 4
+    },
+    {
+      "id": "28",
+      "slug": "mobile-layout",
+      "title": "Refining the dashboard on small screens",
+      "summary": "Stacking controls, simplifying market statistics and tuning animations.",
+      "topics": [
+        "Responsive design",
+        "Animation"
+      ],
+      "reference": "Step 28",
+      "minutes": 2
+    },
+    {
+      "id": "29",
+      "slug": "dashboard-help",
+      "title": "Explaining the dashboard to new visitors",
+      "summary": "How early feedback shaped the help panels, About page and plans for the journal.",
+      "topics": [
+        "Accessibility",
+        "UI"
+      ],
+      "reference": "Step 29",
+      "minutes": 1
+    }
+  ]
+}

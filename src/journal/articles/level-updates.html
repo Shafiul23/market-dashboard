@@ -1,0 +1,27 @@
+<h2 id="step-3" tabindex="-1"><a href="#step-3">step 3</a></h2>
+<ul>
+<li>from the coinbase api, we get 'snapshots' which contains the data we need to
+create our orderbooks. When a new snapshot comes in, createOrderBook can
+create a fresh book to ensure no stale data.</li>
+<li>however, it also provides 'updates' through the websocket connection. In these
+smaller packets of data, it provides us with side, price and quantity data.</li>
+<li>In this step, we process these updates with a new method, applyChanges. This
+method will take the original book and pass in the changes too. The original
+book will get mutated by slotting in new prices as new entries in the map and
+updating existing prices with the new quantities from the update.</li>
+<li>These new prices are processed synchronously to ensure the latest values win</li>
+<li>To prevent this method from repeating too much logic from loadSide, we have
+abstracted the logic that removes 0 quantity prices from the book map, updates
+old prices with new quantities, and slots in new prices. This new method is
+called applyLevel and is used in both loadSide (initial population of our bid
+and ask maps) and now applyChanges</li>
+<li>The fixtures file has a new entry to mimic what updates would look like from
+coinbase. We have gone with 3 levels. Level 1 includes a new price that does
+not exist in the original book. Level 2 ensures that prices that appear as
+different strings but have the same value still update the same key. Level 3
+ensures that 0 quantity prices are removed from the map.</li>
+<li>the top 10 quantities are therefore representative of the latest information,
+as it is the original book object that gets updated. From here it can be
+passed through our sorting method selectSideLevels to reorder the top 10 if
+need be.</li>
+</ul>

@@ -1,0 +1,121 @@
+<h2 id="step-20" tabindex="-1"><a href="#step-20">step 20</a></h2>
+<h2 id="20a" tabindex="-1"><a href="#20a">20a</a></h2>
+<p>The purpose of this step was to restructure the architecure of the app. This
+makes the next step much easier to implement from a data flow perspective.</p>
+<p>For now, the main simplification happening in this commit is that the controller
+now only provides the latest published book to the App layer. Before, it used to
+provide a calculated view BASED on the book and the view computations were
+happening on every update.</p>
+<p>Now, the controller only updates the view when the publishBook function runs but
+maintains the correctness of the book inside the workingBook object. The App
+layer recieves the publishedBook and passes it into Dashboard.tsx where THERE it
+calculates the view.</p>
+<p><a href="https://github.com/shafiul23/market-dashboard/blob/main/journal-figures.md#feed-to-view-data-flow" rel="noopener noreferrer" target="_blank">Feed-to-view data flow diagram</a></p>
+<ul>
+<li>main changes happening inside bookfeed.ts
+<ul>
+<li>bookfeedstate now tracks the book itself, not a calculated view
+<ul>
+<li>the view calculations is what invokes all the sorting logic</li>
+</ul>
+</li>
+<li>few variable renames to make intention super clear
+<ul>
+<li>book that gets mutates within the controller is now called workingBook</li>
+<li>now regular 'book' refers to the object inside the publishbook function
+that copies the bids and asks from the workingbook and publishes them to
+the state object</li>
+<li>The purpose of this copying is to ensure that the book itself doesn't get
+mutated after publishing
+<ul>
+<li>book and workingbook could very easily work together to bypass the
+purpose of our caching - even with the correct typing</li>
+<li>this is because we derive the published book from the workingBook, so if
+it was passed to the state object directly, then even though it is
+readonly, it could update as a result of workingBook getting updated.</li>
+<li>this would bypass the useMemo hooks dependency array because the 'book'
+reference would remain stable, a shallow Object.is check would not
+notice any changes but deep within the object itself it may be getting
+mutated.</li>
+<li>To avoid this, we copy the workingBook into fresh Maps to create a
+snapshot in time when we pass the published book into the state object</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>now, in app.tsx we receive the published book object (comes from the state
+object in the controller and travels through the useOrderBook hook)
+<ul>
+<li>we pass this book object into dashboard</li>
+<li>dashboard passes the book object into the createBookView function. Before
+this change, view was calculated inside the controller itself (in the
+publishBook function)</li>
+<li>the view is calculated inside a useMemo hook which allows the result of its
+calculation to be cached even when dashboard rerenders. It runs the
+calculation again when book, receivedAt or groupingInterval updates (fails
+the Object.is check from React)</li>
+<li>View is then passed into orderbook as usual where the tables are generated</li>
+</ul>
+</li>
+<li>this change does not inherently improve performance. At first glance it may
+seem like the useMemo hook is optimising the view calculations but this was
+already considered before the change, since the view was getting calculated
+only inside the publishBook function which was delayed by the 500 ms
+publication const.
+<ul>
+<li>Instead, the actual benefit to this change will come in the next step when
+user input will dictate what the view needs to calculat.</li>
+<li>If we added grouping changes without this update, the controller would need
+to be made aware of the grouping interval updates in order to calculate the
+view</li>
+<li>this could become very messy and is not easily followable or maintable. In
+this new architecture, the controller is only responsible for feeding the
+application information about a correct book every relevant interval. Then,
+the dashboard itself can handle the view calculations and take grouping
+intervals into consideration too</li>
+</ul>
+</li>
+</ul>
+<h2 id="20b" tabindex="-1"><a href="#20b">20b</a></h2>
+<p>Quick and small update more closely to the previous architectural updates and
+not related to the upcoming grouping control changes</p>
+<ul>
+<li>In the first useEffect, we used to simply track the state coming from the
+controller using a local React state in the useOrderBook file and pass on
+state changes from the controller to the app</li>
+<li>now, if an incoming state object does not contain a published book object, we
+pass on the previous book object while forwarding the rest of the properties
+of the state</li>
+<li>Ultimately, this keeps the last published book visible during start stop
+cycles and reconnects</li>
+</ul>
+<h2 id="20c" tabindex="-1"><a href="#20c">20c</a></h2>
+<p>Finally added the grouping feature to the UI. With all the setup in the commits
+leading up to this one, the displayed portion of the feature was relatively easy
+to just slot in.</p>
+<ul>
+<li>Added new GroupingControl - just a select dropdown that allows users to select
+one of the grouping intervals (currently null, 10, 100 or 1000)</li>
+<li>the value the user selects is passed up the component tree via the setter prop
+that is passed down from the dashboard level</li>
+<li>dashboard keeps track of groupingInterval since it is responsible for
+generating the view. passes down the setter to orderbook, and orderbook passes
+it down to groupingcontrol</li>
+</ul>
+<h2 id="20d" tabindex="-1"><a href="#20d">20d</a></h2>
+<ul>
+<li>orderbook was conditionally rendering the grouping controls based on if the
+setter was defined</li>
+<li>this was a relic from my first attempt at implementing price grouping by
+wiring the grouping interval through the controller and calculating the view
+there (didn't like this implementation so scrapped it)
+<ul>
+<li>initial version didn't allow grouping until the data started streaming in. I
+didn't like this feature either so scrapped it and now selecting the
+grouping is decoupled from the controller</li>
+</ul>
+</li>
+<li>grouping control now always renders</li>
+</ul>

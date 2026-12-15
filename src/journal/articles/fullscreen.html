@@ -1,0 +1,39 @@
+<h2 id="step-17" tabindex="-1"><a href="#step-17">step 17</a></h2>
+<p>Initially planned on having an expand toggle on the table which opens up a
+modal. Read an article on the difference between a modal and a dialog - a dialog
+pops up on a page but does not block interaction with the rest of the page while
+a modal requires attention from a user. The table expand feature was ultimately
+discarded because it lacked all the correctness data that comes with the
+dashboard, so I found myself slowly adding features into the expanded view which
+was recreating the original dashboard (e.g., market freshness label and the
+connection label). Instead, I decided to add a full screen button for the entire
+dashboard. The browser header clashes with the real estate that could be used to
+display the dashboard so having a full screen mode allows for a nice clean view.</p>
+<ul>
+<li>In marketheader, added a new toggle that activates and closes full screen
+mode.</li>
+<li>This toggle receives a ref that was created to point towards the main tag in
+the dashboard</li>
+<li>in fullscreentoggle, we continue to drill down the ref prop and pass it into a
+useEffect that registers the fullscreenchange event listener. If this event is
+detected, we update our state that tracks the status of full screen.
+<ul>
+<li>The reason we're doing this with an event listener is because the esc button
+can toggle this event.</li>
+<li>If fullscreenelement is the same as our main tag ref then we return true.
+This check is added to keep react state in line with browser state (since
+our toggle can trigger a fullscreen event OR the keyboard esc)</li>
+</ul>
+</li>
+<li>The next function in the file now just checks the ref is not null, checks
+again to see if the fullscreenelement from the document object is the same as
+our target ref
+<ul>
+<li>if so then the toggle calls the Element api to request a close full screen.
+If not then we requestFullScreen()</li>
+<li>There is also some error catching here if the fullscreen web api fails for
+whatever reason. It is an unlikely failure but we are still handling a
+promise here</li>
+</ul>
+</li>
+</ul>

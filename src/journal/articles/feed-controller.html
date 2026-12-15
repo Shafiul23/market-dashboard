@@ -1,0 +1,100 @@
+<h2 id="step-8" tabindex="-1"><a href="#step-8">step 8</a></h2>
+<p>This step involves setting up the WebSocket controller and some tests using a
+fake socket and some new fixtures</p>
+<ul>
+<li>
+<p>the main new function here is createBookFeed. This is the function that
+handles setting up the WebSocket connection and handling the different types
+of events.</p>
+</li>
+<li>
+<p>at first it will create a bunch of empty variables that will get populated
+throughout the websocket process. Things like a null book object and a state
+object.</p>
+</li>
+<li>
+<p>early on in the function, we define an important function: dispose. What this
+function does is removes all the handlers and closes the connection. It is
+also idempotent so can be called multiple times (returns early if disposed
+boolean is true, and sets it to true after this check)</p>
+<ul>
+<li>websockets come with a bunch of events, like open, close, message and error.
+Its through these events that information is streamed between the client and
+the server. For example, we start off with an open even and then send a
+message asking for the specific products we want. A message event is then
+sent back with the data we want.</li>
+<li>this dispose function is particularly important since it closes the events
+-&gt; essentially shutting down the streaming</li>
+<li>All the functions are constantly listening out for events, which is why
+they're so defensive. For example, the connection might already be in the
+process of closing but while that is happening, it might sent out many
+objects of data. One particular property of a socket is called readyState
+<ul>
+<li>this will return numbers 0-4 which represent different levels of
+connection, from 'connecting' to 'open' to 'closing' to 'closed'</li>
+<li>the dispose function will check to see it the number is 0 or 1 before
+calling the close method</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p>the fail function comes next and is responsible for updating the state object
+with an error message.</p>
+<ul>
+<li>many other functions call fail, even the handler that closes the connection
+will call the fail method with a message that conveys the connection is
+closed</li>
+</ul>
+</li>
+<li>
+<p>Next, we attempt to set up the websocket inside a try catch block. If it fails
+then we pass the error message into the fail function which can be shaped to
+give the consumer the information they need. If it succeeds then it starts the
+process of establishing a connection to the server</p>
+</li>
+<li>
+<p>once the websocket is created, the open event is fired. Here, we check if
+disposed or opened is true, in either of these cases we do not want to do
+anything and can early return. However, if we have not done anything after
+opening and we're not in the process of disposing, we attempt a send.</p>
+<ul>
+<li>Here, we send out a json object where we make the initial subscribe request.
+We update the state to synchronising while this is happend (and account for
+the failure case)</li>
+</ul>
+</li>
+<li>
+<p>The other event we listen out for is the message event. If we're disposing or
+haven't opened yet, we early return. Otherwise, we check to see if the data in
+the event message is a string. If not, we throw and error and if yes then we
+attempt to decode the data.</p>
+<ul>
+<li>we do not want the message to be a subscriptions type, this doesn't provide
+any information we can make a book or update out of</li>
+<li>If it is of type snapshot, we create an orderbook and update our view with
+this book and the timestamp of when we processed that we received a snapshot</li>
+<li>if it is an update, we make sure we have a snapshot first (or else throw an
+error) then call the a method to slot in the updated data into a fresh book
+view.</li>
+<li>if its a heartbeat type then we just track that we're ready and break out.</li>
+</ul>
+</li>
+<li>
+<p>only if we have a valid book object and our heartbeat is ready do we claim
+that we're live, otherwise it will set to synchronising (unless an error or
+failure)</p>
+</li>
+<li>
+<p>Finally, the last return returns a callback to dispose. This means a const can
+be assigned to this function and invoked whenever it needs to be disposed
+(which handles removing the handlers and closing the connection)</p>
+</li>
+<li>
+<p>The tests are comprehensive. They cover many edge cases and take advantage of
+new fixtures and a fake websocket. I have added a bunch of console logs that
+can be toggled with a boolean at the top of the file. When this is set to true
+we can see what the data flow of a websocket connection might look like
+between a consumer, the controller and the socket</p>
+</li>
+</ul>

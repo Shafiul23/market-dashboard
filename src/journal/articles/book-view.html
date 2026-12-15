@@ -1,0 +1,102 @@
+<h2 id="step-4" tabindex="-1"><a href="#step-4">step 4</a></h2>
+<ul>
+<li>
+<p>new format.ts file to help us with certain operations we'll need when
+displaying long numbers / decimals</p>
+</li>
+<li>
+<p>first up we have formatDecimal, which takes in a value (string) and a number
+which represents the MINIMUM number of digits we want to format the value</p>
+</li>
+<li>
+<p>we pass the value string into parceDecimal (method from decimal.ts from
+step 1) which turns it into a Decimal type (big.js package helps with this)
+then we turn it into a string AGAIN with .toFixed() and split it at the .</p>
+<ul>
+<li>once split, we assign the left side of the dot as const integer and the
+right side as const fraction (which defaults to &quot;&quot; if there is no value)</li>
+</ul>
+</li>
+<li>
+<p>Next, we use .replace and some regex to see where there are positions in the
+string that has 3 digits remaining to its right, then inserts a comma.</p>
+<ul>
+<li>then, we add as many 0s as needed to the fraction portion to meet the
+requirement from the 'minimum decimals' argument. If the fraction portion
+already exceeds the minimum decimals then no padding is added.</li>
+</ul>
+</li>
+<li>
+<p>Finally, we return the final formatted decimal with the grouped integer
+(number with commas) followed by a decimal and then the fraction portion of
+the number.</p>
+</li>
+<li>
+<p>The new formatReceiptLabel method takes in a number of milliseconds since 1
+January 1970 UTC (or null) and returns a nicely formatted date.</p>
+</li>
+</ul>
+<p>bookview.ts:</p>
+<ul>
+<li>Essentially just a function that takes our order book, passes it through our
+already exisiting sorting function, then formats some of our values and
+returns an object with all the values our display might be interested in</li>
+<li>To break it down into more detail, the main function is createBookView, where
+we receive the order book object (unsorted) and a number that represents when
+we recieved the snapshot.</li>
+<li>the function passes the book object into our already existing selectTopLevels
+function (which just sorts the data - bids and asks separately)</li>
+<li>then creates an array that stores the top bids and the top asks.</li>
+<li>column precision returns a number to say &quot;at this current level, this is how
+many decimal places the MOST precise value has&quot;. With this level of precision,
+we pass this number into formatDecimal which will then pad all the numbers
+with as many 0s as needed to match the number of decimal places of the most
+precise value.
+<ul>
+<li><s>TODO</s>: need to decide in the future if I still want this functionality.
+Right now, it exists to support any prices or quantities that come in
+through the websocket with higher precision than expected. However, in the
+future, for the sake of a consistent ui that isn't constantly flickering, I
+may get rid of the column precision method and just pad all prices and
+quantities to a certain number of decimal places, and truncate / round after
+this point. e.g., 4 d.p for prices and 8 d.p for quantity. The current
+functionality supports quantities that are passed in with 10 d.p, then will
+pad every other number in the column with enough 0s to match its digits.
+<ul>
+<li>Resolved: after hooking up with live data - this padding functionality
+isn't really an issue. Data that comes in is very consistent with decimal
+places.</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>the toRow function then creates rows of objects that represent a singular
+price level (bids and asks seperately), including a unique id, price, quantity
+and labels for these variables too</li>
+<li>uses object.freeze to make sure none of the variables can be mutated once it
+is set to a row
+<ul>
+<li>object.freeze is used quite a few times here. Upon some further discovery,
+this method is conceptually similar to typescript's 'readonly' tag, but
+object.freeze exists on a javascript runtime level.</li>
+<li>prevents shallow mutation of an object. This is why its called so many
+times, to freeze the respective variables that we don't want to be changed</li>
+</ul>
+</li>
+<li>best bids and asks are set by drawing out the first value in each respective
+array (select side level will organise 'best' price from index 0 onwards,
+regardless of bid or ask)</li>
+<li>entire function then returns these variables, also freezing it and using
+placeholders where the values aren't available</li>
+</ul>
+<p>UPDATE:</p>
+<ul>
+<li>After reviewing further, decided to remove the object freezing. I understand
+its defensive intent, it prevents any rows from being mutated, which we do not
+want. However, these rows will be constantly replaced as updates are streamed
+in from coinbase. Freezing them adds an extra layer of work and cognitive
+complexity that doesn't really protect against anything other than a strict
+warning to other devs to not mutate these rows. I will remove it for the sake
+of keeping this project lean, and review it if any issues regarding mutation
+during runtime occur.</li>
+</ul>

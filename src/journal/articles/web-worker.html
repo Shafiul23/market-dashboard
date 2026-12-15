@@ -1,0 +1,45 @@
+<h2 id="web-worker-experiment" tabindex="-1"><a href="#web-worker-experiment">web worker experiment</a></h2>
+<p>I wanted to see how a web worker might affect performance of the app so I made a
+new branch. First, I refactored the app to go back to producing a view inside
+the controller itself. The reason for this is because web workers live in a
+separate thread and cannot make dom updates themselves. To get around this, the
+worker computes what it needs to, then sends messages over to the main thread
+(kind of like a psuedo backend). The heaviest process in this app would be
+maintaining the book and producing the views, but in the current state of the
+app this lives in two separate places. The book is maintained by the controller
+which publishes a snapshot around every 500 ms. The app then receives the
+snapshot and computes a view based on it.</p>
+<p>In order to implement a web worker, I moved the view calculation back into the
+controller. This meant that if a user changed the grouping interval, it would
+have to travel back into the controller so this interval could be used to
+calculate the bucket boundaries and do all the sorting to compute that view.</p>
+<p>The next step was to add the worker itself, however, there were a few problems.
+A worker cannot access the document object from the browser. This means my
+lifecycle listeners that looks out for different events, like someone switching
+tabs, could no longer be handled purely from the controller. Now, the app
+forwards the visibility events, on top of the grouping mentioned earlier and the
+start /stop + connectivity that it already did.</p>
+<p>I ran the benchmarks with the new web worker, set to default load and 3 repeats.
+When comparing these results to my baseline test, the differences were
+remarkably small. No single measurement varied by more than +- 10 ms.</p>
+<p>What this tells me is that a web worker wasn't very suitable for this
+application in order to improve performance in a meaningful way.</p>
+<p>I was already suspicious of this, since my understanding of web workers was to
+move expensive calculations to a different thread so that the main thread wasn't
+blocked from doing something else. It doesn't magically improve performance or
+double speed, its use case is quite specific. The expensive calculation box was
+ticked, since being responsible for the socket, maintaining a correct book,
+calculating the view are all pretty heavy tasks, but the main thread on this
+application wasn't doing much else - so moving it to a web worker didn't improve
+performance much.</p>
+<p>Furthermore, it complicated the architecure and reversed the work I did a few
+commits ago where I made an effort to simplify the data flow of the application
+and made the responsibilities more clear. I separated view generation from book
+maintenance.</p>
+<p>One benefit from this change is that no memoisation needed to be used here,
+which can add complexity and slight overhead (although probably negligible) to a
+project.</p>
+<p>However, I ultimately believe that this change added more complexity for no
+measurable benefit other than a fun experiment into a feature I find
+interesting. I won't be merging the branch into main and will be keeping the
+current architecture with its clear responsibilities + memoisation.</p>

@@ -1,0 +1,36 @@
+<h2 id="step-5" tabindex="-1"><a href="#step-5">step 5</a></h2>
+<p>Essentially, the goal of this step was to review the shape of the data that
+would be received from coinbase (using the docs) and create some validators that
+would confirm that is actually what we received. This step is important because
+all of our logic assumes that the data we recieved is already in this shape -
+would be irresponsible to pass in data that hasn't been validated.</p>
+<ul>
+<li>my first step was reviewing the shape of the messages I would be receiving
+from coinbase. There are many but the ones relevant to this project are
+snapshots, l2update, heartbeat and subscriptions. Coinbase shows what the
+shape of each of these types will look like, so every validator function tests
+each layer of these shapes.</li>
+<li>the most fundamental ones are checks like nonempty strings and record checks
+(want it to be an object, not an array)
+<ul>
+<li>on the topic of arrays, the agent implemented 'Array.isArray()' quite often
+and I wondered why this was being used instead of typeof value === 'array'
+or something similar.</li>
+<li>upon further research, there are some edge cases where instanceof array will
+return a false negative</li>
+<li>it looks at the data types prototype, and if it cannot find array it will
+return false, however, there are edge cases where arrays can be constructed
+without the array prototype</li>
+<li>Probably not relevant for this specific project but a non harmful and
+upgraded way to ensure our array checks are accurate</li>
+</ul>
+</li>
+<li>We also check for quantities using regex and prices with the help of our
+big.js functions</li>
+<li>ultimately, each function checks to see if what is being passed in matches the
+documented datashapes from coinbase.</li>
+<li>The final function of this file takes in the raw json and methodically returns
+early or throws an error case by case, ending at a switch statement that
+returns the expected validation messages based on the type of data we're
+receiving</li>
+</ul>
